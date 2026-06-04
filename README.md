@@ -41,13 +41,28 @@ php artisan key:generate
 # 4. Create the database (in MySQL)
 #    CREATE DATABASE atlas CHARACTER SET utf8mb4;
 
-# 5. Run migrations + seed sample shifts/employees
+# 5. Run migrations + seed sample shifts/employees/users
 php artisan migrate --seed
 
 # 6. Start the dev server
 php artisan serve
 # → http://localhost:8000
 ```
+
+## Authentication
+
+This project has built-in authentication. 
+
+### Default Login Credentials
+After running the migrations with seeders, you can use the following accounts:
+
+* **Admin User:**
+  * **Email:** `admin@atlas.com`
+  * **Password:** `password123`
+* **Regular User:**
+  * **Email:** `user@atlas.com`
+  * **Password:** `password123`
+
 
 ## Folder structure
 
