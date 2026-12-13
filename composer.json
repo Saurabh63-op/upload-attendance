@@ -1,15 +1,14 @@
 {
     "name": "atlas/attendance",
     "type": "project",
-    "description": "Atlas — Employee Attendance Management System",
+    "description": "Medusa — Employee Attendance Management System",
     "keywords": ["laravel", "attendance", "hr"],
     "license": "MIT",
     "require": {
         "php": "^8.2",
         "laravel/framework": "^11.0",
         "laravel/tinker": "^2.9",
-        "league/csv": "^9.11",
-        "maatwebsite/excel": "^3.1"
+        "league/csv": "^9.11"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

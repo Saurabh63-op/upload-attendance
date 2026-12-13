@@ -5,12 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Employee extends Model
 {
-    use SoftDeletes; // ✅ YE IMPORTANT HAI
-
     protected $fillable = [
         'employee_code', 'first_name', 'last_name', 'email',
         'department', 'designation', 'date_of_joining', 'shift_id', 'is_active',
@@ -24,6 +21,11 @@ class Employee extends Model
     public function shift(): BelongsTo
     {
         return $this->belongsTo(Shift::class);
+    }
+
+    public function user(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(User::class);
     }
 
     public function attendance(): HasMany

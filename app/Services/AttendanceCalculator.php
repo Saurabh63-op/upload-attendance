@@ -49,10 +49,11 @@ class AttendanceCalculator
         $isEarlyExit = false;
 
         if ($checkInDT && $checkOutDT && $checkOutDT->gt($checkInDT)) {
-            $totalHours = round($checkOutDT->floatDiffInHours($checkInDT), 2);
+            // Plain timestamp maths: Carbon 3's diff methods are signed, Carbon 2's are not.
+            $totalHours = round(($checkOutDT->getTimestamp() - $checkInDT->getTimestamp()) / 3600, 2);
             $isLate     = $checkInDT->gt($shiftStartDT);
             $isEarlyExit = $checkOutDT->lt($shiftEndDT);
-            $shiftDur = $shiftEndDT->floatDiffInHours($shiftStartDT);
+            $shiftDur = ($shiftEndDT->getTimestamp() - $shiftStartDT->getTimestamp()) / 3600;
             if ($totalHours > $shiftDur) {
                 $overtimeHours = round($totalHours - $shiftDur, 2);
             }

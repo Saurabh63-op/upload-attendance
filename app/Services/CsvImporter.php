@@ -14,27 +14,11 @@ use League\Csv\Reader;
 class CsvImporter
 {
     public const VALID_STATUSES = ['present', 'absent', 'leave', 'half_day', 'holiday', 'weekoff'];
-    public const REQUIRED_HEADERS = ['employee_code', 'date_from', 'date_to', 'check_in', 'check_out', 'status'];
 
     public function parse(UploadedFile $file): array
     {
-        $csv = Reader::createFromPath($file->getRealPath());
+        $csv = Reader::createFromPath($file->getRealPath(), 'r');
         $csv->setHeaderOffset(0);
-
-        $headers = collect($csv->getHeader())
-            ->map(function ($h) {
-                $h = (string) $h;
-                $h = preg_replace('/^\xEF\xBB\xBF/', '', $h); // Strip UTF-8 BOM if present.
-                return strtolower(trim($h));
-            })
-            ->values()
-            ->all();
-
-        if ($headers !== self::REQUIRED_HEADERS) {
-            throw new \InvalidArgumentException(
-                'Invalid CSV header. Expected exactly: ' . implode(',', self::REQUIRED_HEADERS)
-            );
-        }
 
         $records = [];
         foreach ($csv->getRecords() as $r) {

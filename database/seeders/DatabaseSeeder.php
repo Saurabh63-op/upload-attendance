@@ -10,7 +10,6 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(UserSeeder::class);
         $day   = Shift::firstOrCreate(['name' => 'Day (9-6)'],     ['start_time' => '09:00:00', 'end_time' => '18:00:00']);
         $eve   = Shift::firstOrCreate(['name' => 'Evening (2-10)'], ['start_time' => '14:00:00', 'end_time' => '22:00:00']);
         $night = Shift::firstOrCreate(['name' => 'Night (10-6)'],   ['start_time' => '22:00:00', 'end_time' => '06:00:00']);

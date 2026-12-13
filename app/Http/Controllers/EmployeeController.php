@@ -24,16 +24,20 @@ class EmployeeController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('employees.index', compact('employees', 'q'));
+        $stats = [
+            'total'       => Employee::count(),
+            'active'      => Employee::where('is_active', true)->count(),
+            'inactive'    => Employee::where('is_active', false)->count(),
+            'departments' => Employee::whereNotNull('department')->where('department', '!=', '')->distinct()->count('department'),
+        ];
+
+        return view('employees.index', compact('employees', 'q', 'stats'));
     }
 
     public function create(): View
     {
-        $employee = new Employee();
-        $employee->employee_code = $this->nextEmployeeCode();
-
         return view('employees.form', [
-            'employee' => $employee,
+            'employee' => new Employee(),
             'shifts' => Shift::orderBy('start_time')->get(),
         ]);
     }
@@ -41,21 +45,6 @@ class EmployeeController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validateData($request);
-        $expectedCode = $this->nextEmployeeCode();
-        $enteredCode = strtoupper(trim((string) ($data['employee_code'] ?? '')));
-
-        if ($enteredCode === '') {
-            $data['employee_code'] = $expectedCode;
-        } elseif ($enteredCode !== $expectedCode) {
-            return back()
-                ->withErrors([
-                    'employee_code' => "Invalid sequence. Next employee code must be {$expectedCode}.",
-                ])
-                ->withInput();
-        } else {
-            $data['employee_code'] = $enteredCode;
-        }
-
         Employee::create($data);
         return redirect()->route('employees.index')->with('success', 'Employee added.');
     }
@@ -84,7 +73,7 @@ class EmployeeController extends Controller
     private function validateData(Request $r, ?int $ignoreId = null): array
     {
         return $r->validate([
-            'employee_code' => 'nullable|string|max:50|unique:employees,employee_code,' . ($ignoreId ?? 'NULL'),
+            'employee_code' => 'required|string|max:50|unique:employees,employee_code,' . ($ignoreId ?? 'NULL'),
             'first_name'    => 'required|string|max:100',
             'last_name'     => 'required|string|max:100',
             'email'         => 'nullable|email|max:150',
@@ -94,42 +83,5 @@ class EmployeeController extends Controller
             'shift_id'      => 'nullable|exists:shifts,id',
             'is_active'     => 'sometimes|boolean',
         ]) + ['is_active' => $r->boolean('is_active', true)];
-    }
-
-    private function nextEmployeeCode(): string
-    {
-        $lastCode = Employee::query()
-            ->where('employee_code', 'regexp', '^EMP[0-9]+$')
-            ->orderByRaw('CAST(SUBSTRING(employee_code, 4) AS UNSIGNED) DESC')
-            ->value('employee_code');
-
-        $nextNumber = 1;
-        if ($lastCode && preg_match('/^EMP(\d+)$/', $lastCode, $matches)) {
-            $nextNumber = (int) $matches[1] + 1;
-        }
-
-        return 'EMP' . str_pad((string) $nextNumber, 4, '0', STR_PAD_LEFT);
-    }
-
-    public function trash()
-    {
-        $employees = Employee::onlyTrashed()->with('shift')->paginate(20);
-        return view('employees.trash', compact('employees'));
-    }
-
-    public function restore($id): RedirectResponse
-    {
-        $employee = Employee::withTrashed()->find($id);
-        if (! $employee) {
-            return redirect()->route('employees.index')->with('error', 'Employee not found.');
-        }
-        $employee->restore();
-        return redirect()->route('employees.index')->with('success', 'Employee restored.');
-    }
-
-    public function forceDelete(Employee $employee): RedirectResponse
-    {
-        $employee->forceDelete();
-        return redirect()->route('employees.trash')->with('success', 'Employee deleted permanently.');
     }
 }

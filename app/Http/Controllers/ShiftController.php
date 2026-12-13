@@ -11,7 +11,7 @@ class ShiftController extends Controller
 {
     public function index(): View
     {
-        $shifts = Shift::orderBy('start_time')->get();
+        $shifts = Shift::withCount('employees')->orderBy('start_time')->get();
         return view('shifts.index', compact('shifts'));
     }
 

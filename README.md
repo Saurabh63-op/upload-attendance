@@ -1,6 +1,6 @@
-# Atlas — Employee Attendance (Laravel 11)
+# Medusa — Employee Attendance (Laravel 11)
 
-A clean Laravel 11 port of the Atlas attendance system. Manages employees, shifts, and attendance with bulk CSV import (preview + validation) and night-shift aware calculations.
+A clean Laravel 11 port of the Medusa attendance system. Manages employees, shifts, and attendance with bulk CSV import (preview + validation) and night-shift aware calculations.
 
 ## Features
 

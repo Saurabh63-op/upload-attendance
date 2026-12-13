@@ -2,16 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
-use Illuminate\Http\RedirectResponse;
 
 class AuthController extends Controller
 {
-    public function showLoginForm(): View
+    public function showLogin(): View
     {
         return view('auth.login');
     }
@@ -20,18 +18,29 @@ class AuthController extends Controller
     {
         $credentials = $request->validate([
             'email' => 'required|email',
-            'password' => 'required',
+            'password' => 'required|string',
         ]);
 
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
-            return redirect()->intended('/')
-                ->with('success', 'Login successful!');
+        if (!Auth::attempt($credentials, $request->boolean('remember'))) {
+            return back()->withInput($request->only('email'))
+                ->withErrors(['email' => 'These credentials do not match our records.']);
         }
 
-        return back()
-            ->withInput($request->only('email'))
-            ->with('error', 'Invalid email or password');
+        $user = Auth::user();
+
+        // An employee login stops working once the employee is marked inactive.
+        if ($user->isEmployee() && !$user->employee?->is_active) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()->withInput($request->only('email'))
+                ->withErrors(['email' => 'This account is no longer active. Please contact HR.']);
+        }
+
+        $request->session()->regenerate();
+
+        return redirect()->intended(route($user->isEmployee() ? 'portal.home' : 'dashboard'));
     }
 
     public function logout(Request $request): RedirectResponse
@@ -40,7 +49,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/login')
-            ->with('success', 'Logged out successfully!');
+        return redirect()->route('login');
     }
 }

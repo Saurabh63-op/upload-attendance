@@ -1,90 +1,154 @@
 <x-layout title="Attendance" subtitle="Filter and review attendance records.">
-    <form method="GET" class="glass-strong mb-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <div>
-            <label class="label">From date</label>
-            <input class="input" type="date" name="from" value="{{ $from }}">
+    @php
+        $canManage = auth()->user()->canManage();
+        $qs = request()->only('from', 'to', 'status', 'employee_id');
+    @endphp
+    <x-slot name="actions">
+        <a href="{{ route('attendance.export', $qs) }}" class="btn btn-outline">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Export CSV
+        </a>
+        <a href="{{ route('attendance.print', $qs) }}" target="_blank" class="btn btn-outline">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>
+            Print / PDF
+        </a>
+        @if ($canManage)
+            <a href="{{ route('attendance.create') }}" class="btn btn-outline">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                Add Record
+            </a>
+            <a href="{{ route('import.form') }}" class="btn btn-primary">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                Import
+            </a>
+        @endif
+    </x-slot>
+
+    <form method="GET" class="card p-5">
+        <div class="mb-4 flex items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--brand)"><path d="M3 5h18M6 12h12M10 19h4"/></svg>
+            <h2 class="text-[15px] font-semibold">Filters</h2>
         </div>
-        <div>
-            <label class="label">To date</label>
-            <input class="input" type="date" name="to" value="{{ $to }}">
-        </div>
-        <div>
-            <label class="label">Employee</label>
-            <select class="input" name="employee_id">
-                <option value="">All</option>
-                @foreach ($employees as $e)
-                    <option value="{{ $e->id }}" @selected($empId == $e->id)>{{ $e->employee_code }} — {{ $e->first_name }} {{ $e->last_name }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div>
-            <label class="label">Status</label>
-            <select class="input" name="status">
-                <option value="">All</option>
-                @foreach (['present','absent','leave','half_day','holiday','weekoff'] as $st)
-                    <option value="{{ $st }}" @selected($status == $st)>{{ ucfirst(str_replace('_', ' ', $st)) }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="flex items-end gap-2">
-            <button class="btn btn-primary" type="submit">Apply filter</button>
-            <a class="btn btn-outline" href="{{ route('attendance.index') }}">Reset</a>
-            <a class="btn btn-outline" href="{{ route('attendance.export', request()->query()) }}">Download Excel</a>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <div>
+                <label class="label">From</label>
+                <input class="input" type="date" name="from" value="{{ $from }}">
+            </div>
+            <div>
+                <label class="label">To</label>
+                <input class="input" type="date" name="to" value="{{ $to }}">
+            </div>
+            <div>
+                <label class="label">Employee</label>
+                <select class="input" name="employee_id">
+                    <option value="">All</option>
+                    @foreach ($employees as $e)
+                        <option value="{{ $e->id }}" @selected($empId == $e->id)>{{ $e->employee_code }} — {{ $e->first_name }} {{ $e->last_name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="label">Status</label>
+                <select class="input" name="status">
+                    <option value="">All</option>
+                    @foreach (['present','absent','leave','half_day','holiday','weekoff'] as $st)
+                        <option value="{{ $st }}" @selected($status == $st)>{{ ucfirst(str_replace('_', ' ', $st)) }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="flex items-end gap-2">
+                <button class="btn btn-primary" type="submit">Apply Filters</button>
+                <a class="btn btn-outline" href="{{ route('attendance.index') }}">Reset</a>
+            </div>
         </div>
     </form>
 
-    <div class="card-glass overflow-hidden">
-        <table class="w-full">
-            <thead>
-                <tr>
-                    <th class="px-4 py-3 text-left">Date</th>
-                    <th class="px-4 py-3 text-left">Employee</th>
-                    <th class="px-4 py-3 text-left">Shift</th>
-                    <th class="px-4 py-3 text-left">In</th>
-                    <th class="px-4 py-3 text-left">Out</th>
-                    <th class="px-4 py-3 text-right">Hours</th>
-                    <th class="px-4 py-3 text-right">OT</th>
-                    <th class="px-4 py-3 text-left">Status</th>
-                    <th class="px-4 py-3 text-left">Flags</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-white/80">
-                @php
-                    $statusTone = [
-                        'present'  => 'bg-green-200 text-green-950 border-green-400',
-                        'absent'   => 'bg-red-200 text-red-950 border-red-400',
-                        'leave'    => 'bg-blue-200 text-blue-950 border-blue-400',
-                        'half_day' => 'bg-amber-200 text-amber-950 border-amber-400',
-                        'holiday'  => 'bg-slate-200 text-slate-900 border-slate-400',
-                        'weekoff'  => 'bg-slate-200 text-slate-900 border-slate-400',
-                    ];
-                @endphp
-                @forelse ($records as $r)
-                    <tr class="hover:bg-white/60">
-                        <td class="px-4 py-3 font-mono text-xs tabular-nums">{{ $r->duty_date->format('d M Y') }}</td>
-                        <td>
-                            <div class="font-medium">{{ $r->employee?->full_name ?? '—' }}</div>
-                            <div class="font-mono text-[10px] opacity-60">{{ $r->employee?->employee_code }}</div>
-                        </td>
-                        <td>{{ $r->employee?->shift?->name ?? '—' }}</td>
-                        <td class="font-mono text-xs tabular-nums">{{ $r->check_in?->format('H:i') ?? '—' }}</td>
-                        <td class="font-mono text-xs tabular-nums">{{ $r->check_out?->format('H:i') ?? '—' }}</td>
-                        <td class="text-right font-mono tabular-nums">{{ number_format((float) $r->total_hours, 2) }}</td>
-                        <td class="text-right font-mono tabular-nums {{ $r->overtime_hours > 0 ? 'text-green-600 font-semibold' : 'opacity-40' }}">
-                            {{ number_format((float) $r->overtime_hours, 2) }}
-                        </td>
-                        <td class="px-4 py-3"><span class="badge {{ $statusTone[$r->status] ?? '' }}">{{ ucfirst(str_replace('_', ' ', $r->status)) }}</span></td>
-                        <td class="px-4 py-3 space-x-1">
-                            @if ($r->is_late)<span class="badge bg-amber-200 text-amber-950 border-amber-400">Late</span>@endif
-                            @if ($r->is_early_exit)<span class="badge bg-orange-200 text-orange-950 border-orange-400">Early</span>@endif
-                        </td>
+    <div class="card overflow-hidden">
+        <div class="flex flex-wrap items-center gap-3 p-5">
+            <h2 class="text-[15px] font-semibold">Attendance Records</h2>
+            <span class="text-[11px]" style="color:var(--muted)">{{ $records->total() }} {{ \Illuminate\Support\Str::plural('record', $records->total()) }}</span>
+            <span class="button-pill" style="margin-left:auto;font-weight:500;color:var(--muted)">
+                {{ \Carbon\Carbon::parse($from)->format('d M Y') }} — {{ \Carbon\Carbon::parse($to)->format('d M Y') }}
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-[12px]">
+                <thead style="color:var(--muted)">
+                    <tr style="border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+                        <th class="px-5 py-3 text-left font-medium">Date</th>
+                        <th class="px-3 py-3 text-left font-medium">Employee</th>
+                        <th class="px-3 py-3 text-left font-medium">Shift</th>
+                        <th class="px-3 py-3 text-left font-medium">Check-in</th>
+                        <th class="px-3 py-3 text-left font-medium">Check-out</th>
+                        <th class="px-3 py-3 text-right font-medium">Work hours</th>
+                        <th class="px-3 py-3 text-right font-medium">OT</th>
+                        <th class="px-3 py-3 text-left font-medium">Status</th>
+                        <th class="px-5 py-3 text-left font-medium">Flags</th>
+                        @if ($canManage)<th class="px-5 py-3 text-right font-medium">Actions</th>@endif
                     </tr>
-                @empty
-                    <tr><td colspan="9" class="px-4 py-10 text-center opacity-50">No records found for this filter.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @php
+                        $statusTone = [
+                            'present'  => 'background:rgba(34,197,94,.14);color:#16a34a',
+                            'absent'   => 'background:rgba(239,68,68,.14);color:#dc2626',
+                            'leave'    => 'background:rgba(59,108,246,.14);color:#3b6cf6',
+                            'half_day' => 'background:rgba(245,158,11,.16);color:#d97706',
+                            'holiday'  => 'background:var(--surface-2);color:var(--muted)',
+                            'weekoff'  => 'background:var(--surface-2);color:var(--muted)',
+                        ];
+                    @endphp
+                    @forelse ($records as $r)
+                        <tr style="border-bottom:1px solid var(--border)">
+                            <td class="px-5 py-3 tabular-nums" style="color:var(--muted)">{{ $r->duty_date->format('d M Y') }}</td>
+                            <td class="px-3 py-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="grid h-8 w-8 flex-none place-items-center rounded-full text-[11px] font-semibold" style="background:var(--brand-soft);color:var(--brand)">
+                                        {{ $r->employee ? strtoupper(mb_substr($r->employee->first_name, 0, 1) . mb_substr($r->employee->last_name, 0, 1)) : '?' }}
+                                    </span>
+                                    <div>
+                                        <div class="font-medium">{{ $r->employee?->full_name ?? '—' }}</div>
+                                        <div class="font-mono text-[10px]" style="color:var(--muted)">{{ $r->employee?->employee_code }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-3 py-3" style="color:var(--muted)">{{ $r->employee?->shift?->name ?? '—' }}</td>
+                            <td class="px-3 py-3 tabular-nums">{{ \App\Support\Fmt::time($r->check_in) }}</td>
+                            <td class="px-3 py-3 tabular-nums">{{ \App\Support\Fmt::time($r->check_out) }}</td>
+                            <td class="px-3 py-3 text-right tabular-nums">{{ number_format((float) $r->total_hours, 2) }}</td>
+                            <td class="px-3 py-3 text-right tabular-nums" style="{{ $r->overtime_hours > 0 ? 'color:#16a34a;font-weight:600' : 'color:var(--muted)' }}">
+                                {{ number_format((float) $r->overtime_hours, 2) }}
+                            </td>
+                            <td class="px-3 py-3">
+                                <span class="badge" style="border-color:transparent;{{ $statusTone[$r->status] ?? '' }}">{{ ucfirst(str_replace('_', ' ', $r->status)) }}</span>
+                            </td>
+                            <td class="px-5 py-3">
+                                <div class="flex flex-wrap gap-1">
+                                    @if ($r->is_late)<span class="badge" style="border-color:transparent;background:rgba(245,158,11,.16);color:#d97706">Late</span>@endif
+                                    @if ($r->is_early_exit)<span class="badge" style="border-color:transparent;background:rgba(249,115,22,.16);color:#ea580c">Early</span>@endif
+                                    @if (!$r->is_late && !$r->is_early_exit)<span style="color:var(--muted)">—</span>@endif
+                                </div>
+                            </td>
+                            @if ($canManage)
+                                <td class="px-5 py-3">
+                                    <div class="flex items-center justify-end gap-1">
+                                        <a href="{{ route('attendance.edit', $r) }}" class="btn btn-ghost" style="padding:6px 10px;font-size:12px">Edit</a>
+                                        <form method="POST" action="{{ route('attendance.destroy', $r) }}" onsubmit="return confirm('Delete this attendance record?')">
+                                            @csrf @method('DELETE')
+                                            <button class="btn btn-danger" style="padding:6px 10px;font-size:12px" type="submit">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            @endif
+                        </tr>
+                    @empty
+                        <tr><td colspan="{{ $canManage ? 10 : 9 }}" class="px-5 py-12 text-center" style="color:var(--muted)">No records found for this filter.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 
-    <div class="mt-4">{{ $records->links() }}</div>
+    <div>{{ $records->links() }}</div>
 </x-layout>

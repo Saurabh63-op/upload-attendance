@@ -13,3 +13,6 @@ Homestead.json
 Homestead.yaml
 auth.json
 .DS_Store
+
+/bootstrap/cache/*.tmp
+/atlas-laravel (3)
