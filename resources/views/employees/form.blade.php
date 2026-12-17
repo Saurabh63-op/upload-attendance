@@ -46,8 +46,8 @@
             <h2 class="mb-4 mt-8 text-[15px] font-semibold">Work Details</h2>
             <div class="grid gap-4 sm:grid-cols-2">
                 <div>
-                    <label class="label">Employee code *</label>
-                    <input class="input" name="employee_code" value="{{ old('employee_code', $employee->employee_code) }}" required>
+                    <label class="label">Employee code</label>
+                    <input class="input" value="{{ $employee->employee_code ?: 'Auto-generated on save' }}" readonly disabled style="opacity:.7">
                 </div>
                 <div>
                     <label class="label">Date of joining *</label>

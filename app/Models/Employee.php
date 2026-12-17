@@ -28,6 +28,11 @@ class Employee extends Model
         return $this->hasOne(User::class);
     }
 
+    public function faceTemplates(): HasMany
+    {
+        return $this->hasMany(FaceTemplate::class);
+    }
+
     public function attendance(): HasMany
     {
         return $this->hasMany(Attendance::class);

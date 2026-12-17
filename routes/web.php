@@ -52,6 +52,8 @@ Route::middleware('auth')->group(function () {
         Route::put('shifts/{shift}', [ShiftController::class, 'update'])->name('shifts.update');
         Route::delete('shifts/{shift}', [ShiftController::class, 'destroy'])->name('shifts.destroy');
 
+        Route::get('attendance/{attendance}/photo/{type}', [AttendanceController::class, 'photo'])
+            ->where('type', 'in|out')->name('attendance.photo');
         Route::get('attendance/create', [AttendanceController::class, 'create'])->name('attendance.create');
         Route::post('attendance', [AttendanceController::class, 'store'])->name('attendance.store');
         Route::get('attendance/{attendance}/edit', [AttendanceController::class, 'edit'])->name('attendance.edit');

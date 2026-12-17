@@ -11,8 +11,8 @@
     @endphp
 
     {{-- Clock card + stat cards --}}
-    <div class="grid gap-4 lg:grid-cols-4">
-        <div class="card flex flex-col justify-between p-5 lg:row-span-2">
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="card flex flex-col justify-between gap-6 p-5 sm:col-span-2 xl:col-span-1 xl:row-span-2">
             <div>
                 <div class="flex items-center gap-3">
                     <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -22,7 +22,7 @@
                     </div>
                 </div>
             </div>
-            <div class="mt-10">
+            <div>
                 <div class="text-[15px] font-semibold leading-snug">Today:<br>{{ now()->format('jS F Y') }}</div>
                 @if (auth()->user()->canManage())
                     <a href="{{ route('import.form') }}" class="btn btn-primary mt-4 w-full" style="font-size:12px">
@@ -35,7 +35,7 @@
             </div>
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-3 lg:col-span-3">
+        <div class="contents">
             @foreach ($stats as $s)
                 @php
                     $d = $s['delta'];

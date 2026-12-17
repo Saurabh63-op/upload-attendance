@@ -47,7 +47,7 @@ class AttendanceController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel reads it correctly
             fputcsv($out, ['Date', 'Employee Code', 'Employee', 'Department', 'Shift', 'Check-in', 'Check-out',
-                'Work Hours', 'Overtime Hours', 'Status', 'Late', 'Early Exit']);
+                'Work Hours', 'Overtime Hours', 'Status', 'Late', 'Early Exit', 'Source']);
 
             $query->chunk(500, function ($rows) use ($out) {
                 foreach ($rows as $r) {
@@ -64,6 +64,7 @@ class AttendanceController extends Controller
                         $r->status,
                         $r->is_late ? 'Yes' : 'No',
                         $r->is_early_exit ? 'Yes' : 'No',
+                        ucfirst((string) $r->source),
                     ]));
                 }
             });
@@ -155,6 +156,14 @@ class AttendanceController extends Controller
 
         return redirect()->route('attendance.index', ['from' => $attendance->duty_date->toDateString(), 'to' => $attendance->duty_date->toDateString()])
             ->with('success', 'Attendance record updated.');
+    }
+
+    /** A punch selfie. Admin/HR only (route middleware); the file lives on the private disk. */
+    public function photo(Attendance $attendance, string $type)
+    {
+        abort_unless(in_array($type, ['in', 'out'], true), 404);
+
+        return \App\Services\PunchPhoto::response($type === 'in' ? $attendance->check_in_photo : $attendance->check_out_photo);
     }
 
     public function destroy(Attendance $attendance): RedirectResponse
@@ -255,6 +264,8 @@ class AttendanceController extends Controller
             'overtime_hours' => $m['overtime_hours'],
             'is_late' => $m['is_late'],
             'is_early_exit' => $m['is_early_exit'],
+            // Entered or edited by HR/admin on the website (an edit takes over a face record).
+            'source' => 'manual',
         ];
     }
 

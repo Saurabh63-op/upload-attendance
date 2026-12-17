@@ -84,6 +84,7 @@
                         <th class="px-3 py-3 text-right font-medium">Work hours</th>
                         <th class="px-3 py-3 text-right font-medium">OT</th>
                         <th class="px-3 py-3 text-left font-medium">Status</th>
+                        <th class="px-3 py-3 text-left font-medium">Source</th>
                         <th class="px-5 py-3 text-left font-medium">Flags</th>
                         @if ($canManage)<th class="px-5 py-3 text-right font-medium">Actions</th>@endif
                     </tr>
@@ -97,6 +98,13 @@
                             'half_day' => 'background:rgba(245,158,11,.16);color:#d97706',
                             'holiday'  => 'background:var(--surface-2);color:var(--muted)',
                             'weekoff'  => 'background:var(--surface-2);color:var(--muted)',
+                        ];
+                        // How the entry was created: face (employee's own phone), manual (HR/admin), import (CSV), leave.
+                        $sourceTone = [
+                            'face'   => 'background:rgba(34,197,94,.14);color:#16a34a',
+                            'manual' => 'background:rgba(245,158,11,.16);color:#d97706',
+                            'import' => 'background:rgba(59,108,246,.14);color:#3b6cf6',
+                            'leave'  => 'background:var(--surface-2);color:var(--muted)',
                         ];
                     @endphp
                     @forelse ($records as $r)
@@ -114,14 +122,28 @@
                                 </div>
                             </td>
                             <td class="px-3 py-3" style="color:var(--muted)">{{ $r->employee?->shift?->name ?? '—' }}</td>
-                            <td class="px-3 py-3 tabular-nums">{{ \App\Support\Fmt::time($r->check_in) }}</td>
-                            <td class="px-3 py-3 tabular-nums">{{ \App\Support\Fmt::time($r->check_out) }}</td>
+                            @foreach (['in' => ['check_in', 'check_in_photo', 'Check-in'], 'out' => ['check_out', 'check_out_photo', 'Check-out']] as $t => [$timeCol, $photoCol, $label])
+                                <td class="px-3 py-3 tabular-nums">
+                                    <div class="flex items-center gap-2">
+                                        {{-- Selfies are private: only Admin/HR can open them (the route enforces it too). --}}
+                                        @if ($canManage && $r->{$photoCol})
+                                            <img src="{{ route('attendance.photo', [$r, $t]) }}" loading="lazy" alt="{{ $label }} photo"
+                                                 data-caption="{{ $r->employee?->full_name }} · {{ $label }} {{ \App\Support\Fmt::time($r->{$timeCol}) }} · {{ $r->duty_date->format('d M Y') }}"
+                                                 class="punch-thumb" style="width:30px;height:30px;border-radius:50%;object-fit:cover;cursor:zoom-in;border:1px solid var(--border)">
+                                        @endif
+                                        <span>{{ \App\Support\Fmt::time($r->{$timeCol}) }}</span>
+                                    </div>
+                                </td>
+                            @endforeach
                             <td class="px-3 py-3 text-right tabular-nums">{{ number_format((float) $r->total_hours, 2) }}</td>
                             <td class="px-3 py-3 text-right tabular-nums" style="{{ $r->overtime_hours > 0 ? 'color:#16a34a;font-weight:600' : 'color:var(--muted)' }}">
                                 {{ number_format((float) $r->overtime_hours, 2) }}
                             </td>
                             <td class="px-3 py-3">
                                 <span class="badge" style="border-color:transparent;{{ $statusTone[$r->status] ?? '' }}">{{ ucfirst(str_replace('_', ' ', $r->status)) }}</span>
+                            </td>
+                            <td class="px-3 py-3">
+                                <span class="badge" style="border-color:transparent;{{ $sourceTone[$r->source] ?? '' }}">{{ ucfirst($r->source ?: 'manual') }}</span>
                             </td>
                             <td class="px-5 py-3">
                                 <div class="flex flex-wrap gap-1">
@@ -151,4 +173,21 @@
     </div>
 
     <div>{{ $records->links() }}</div>
+
+    {{-- Click a selfie thumbnail to enlarge it. --}}
+    <div id="photoBox" style="display:none;position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);align-items:center;justify-content:center;flex-direction:column;gap:12px;cursor:zoom-out">
+        <img id="photoBig" alt="" style="max-width:min(88vw,420px);max-height:70vh;border-radius:16px;border:1px solid var(--border)">
+        <div id="photoCap" style="color:#fff;font-size:13px"></div>
+    </div>
+    <script>
+        (function () {
+            const box = document.getElementById('photoBox'), big = document.getElementById('photoBig'), cap = document.getElementById('photoCap');
+            document.addEventListener('click', (e) => {
+                const t = e.target.closest('.punch-thumb');
+                if (t) { big.src = t.src; cap.textContent = t.dataset.caption || ''; box.style.display = 'flex'; return; }
+                if (box.style.display === 'flex') box.style.display = 'none';
+            });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') box.style.display = 'none'; });
+        })();
+    </script>
 </x-layout>

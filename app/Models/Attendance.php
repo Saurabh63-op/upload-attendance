@@ -11,8 +11,15 @@ class Attendance extends Model
 
     protected $fillable = [
         'employee_id', 'shift_id', 'duty_date', 'check_in', 'check_out',
-        'status', 'total_hours', 'overtime_hours', 'is_late', 'is_early_exit',
+        'status', 'total_hours', 'overtime_hours', 'is_late', 'is_early_exit', 'source',
+        'check_in_photo', 'check_out_photo',
     ];
+
+    // Never leave orphaned selfie files behind when a record is deleted.
+    protected static function booted(): void
+    {
+        static::deleting(fn (self $a) => \App\Services\PunchPhoto::deleteFor($a));
+    }
 
     protected $casts = [
         'duty_date' => 'date',

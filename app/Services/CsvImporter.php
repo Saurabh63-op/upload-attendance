@@ -160,6 +160,7 @@ class CsvImporter
                     'overtime_hours' => $metrics['overtime_hours'],
                     'is_late'        => $metrics['is_late'],
                     'is_early_exit'  => $metrics['is_early_exit'],
+                    'source'         => 'import',
                 ];
 
                 if ($existing) {

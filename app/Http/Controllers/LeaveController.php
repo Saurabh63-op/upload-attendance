@@ -106,6 +106,7 @@ class LeaveController extends Controller
                     'employee_id' => $leave->employee_id, 'shift_id' => $employee->shift_id, 'duty_date' => $date,
                     'check_in' => null, 'check_out' => null, 'status' => 'leave',
                     'total_hours' => 0, 'overtime_hours' => 0, 'is_late' => false, 'is_early_exit' => false,
+                    'source' => 'leave',
                 ];
                 $record ? $record->update($payload) : $record = Attendance::create($payload);
 

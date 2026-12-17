@@ -45,6 +45,7 @@ class EmployeeController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validateData($request);
+        $data['employee_code'] = $this->nextCode();
         Employee::create($data);
         return redirect()->route('employees.index')->with('success', 'Employee added.');
     }
@@ -60,20 +61,53 @@ class EmployeeController extends Controller
     public function update(Request $request, Employee $employee): RedirectResponse
     {
         $data = $this->validateData($request, $employee->id);
+        unset($data['employee_code']); // code is system-generated and never changes
+        $wasActive = $employee->is_active;
         $employee->update($data);
+
+        // Employee just left: cut off app access and remove their biometric data right away.
+        if ($wasActive && !$employee->is_active) {
+            $this->offboard($employee);
+            return redirect()->route('employees.index')
+                ->with('success', 'Employee marked inactive. App logins were signed out and face data was deleted. Attendance history is kept.');
+        }
+
         return redirect()->route('employees.index')->with('success', 'Employee updated.');
+    }
+
+    /** Sign out every app login and delete face data + profile photo. Attendance records stay for payroll/audit. */
+    private function offboard(Employee $employee): void
+    {
+        \App\Models\User::where('employee_id', $employee->id)->get()->each(fn ($u) => $u->tokens()->delete());
+        $employee->faceTemplates()->delete();
+        \App\Services\PunchPhoto::delete($employee->profile_photo);
+        $employee->forceFill(['profile_photo' => null])->save();
     }
 
     public function destroy(Employee $employee): RedirectResponse
     {
+        \App\Services\PunchPhoto::purgeEmployee($employee->id); // also remove their selfies
         $employee->delete();
         return redirect()->route('employees.index')->with('success', 'Employee deleted.');
+    }
+
+    /** Next code like EMP006: highest numeric suffix across all existing codes + 1. */
+    private function nextCode(): string
+    {
+        $max = Employee::pluck('employee_code')
+            ->map(fn ($c) => preg_match('/(\d+)$/', $c, $m) ? (int) $m[1] : 0)
+            ->max() ?? 0;
+
+        do {
+            $code = 'EMP' . str_pad((string) ++$max, 3, '0', STR_PAD_LEFT);
+        } while (Employee::where('employee_code', $code)->exists());
+
+        return $code;
     }
 
     private function validateData(Request $r, ?int $ignoreId = null): array
     {
         return $r->validate([
-            'employee_code' => 'required|string|max:50|unique:employees,employee_code,' . ($ignoreId ?? 'NULL'),
             'first_name'    => 'required|string|max:100',
             'last_name'     => 'required|string|max:100',
             'email'         => 'nullable|email|max:150',
