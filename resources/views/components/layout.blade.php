@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $title ?? 'Medusa' }} — Medusa Attendance</title>
+    <title>{{ $title ?? 'Medusa' }} â€” Medusa Attendance</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             darkMode: ['class', '[data-theme="dark"]'],
             theme: { extend: {
-                fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], display: ['Inter', 'system-ui', 'sans-serif'] },
+                fontFamily: { sans: ['Geist', 'system-ui', 'sans-serif'], display: ['Geist', 'system-ui', 'sans-serif'], mono: ['Geist Mono', 'ui-monospace', 'monospace'] },
                 colors: { brand: { 50: '#eef2ff', 100: '#dbe4ff', 200: '#b6c8ff', 500: '#3b6cf6', 600: '#1f4fff', 700: '#1a40d1' } }
             } }
         };
@@ -22,23 +22,25 @@
     </script>
     <style>
         :root {
-            --bg: #f1f4fa; --surface: #ffffff; --surface-2: #f5f7fb; --text: #101828; --muted: #667085;
-            --border: #e6eaf2; --brand: #1f4fff; --brand-soft: #e8eeff; --shadow: 0 1px 2px rgba(16,24,40,.04);
-            --grid: #e9edf5; --bar: #e3e9f3;
+            --bg: #f1f1f2; --surface: #ffffff; --surface-2: #f6f6f7; --text: #171717; --text-2: #525252; --muted: #737373;
+            --border: rgba(23,23,23,.12); --brand: #1f4fff; --brand-soft: #eef2ff; --shadow: 0 1px 2px rgba(0,0,0,.06), 0 1px 1px rgba(0,0,0,.03);
+            --grid: rgba(23,23,23,.08); --bar: #d4d4d8; --pos: #16a34a; --neg: #dc2626;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
         [data-theme="dark"] {
-            --bg: #000000; --surface: #17181c; --surface-2: #202127; --text: #f2f4f7; --muted: #98a2b3;
-            --border: #272a31; --brand: #2f5bff; --brand-soft: #15204d; --shadow: none;
-            --grid: #2a2d35; --bar: #3a3d46;
+            --bg: #141415; --surface: #19191b; --surface-2: #232325; --text: #ededed; --text-2: #a1a1a6; --muted: #85858b;
+            --border: rgba(237,237,237,.08); --brand: #4d73ff; --brand-soft: rgba(77,115,255,.14); --shadow: none;
+            --grid: rgba(237,237,237,.07); --bar: #3a3a3f; --pos: #4cc38a; --neg: #e5484d;
         }
+        .mono { font-family: 'Geist Mono', ui-monospace, monospace; }
         html { background: var(--bg); color-scheme: light; }
         html[data-theme="dark"] { color-scheme: dark; }
-        body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); font-family: Geist, system-ui, sans-serif; }
         .shell { display: flex; gap: 20px; padding: 20px; min-height: 100vh; }
         .sidebar { position: sticky; top: 20px; align-self: flex-start; height: calc(100vh - 40px); width: 64px; flex: none;
             background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow);
             display: flex; flex-direction: column; align-items: center; padding: 18px 0; gap: 6px; }
-        .side-link { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--muted); transition: .15s; }
+        .side-link { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--muted); transition: color 150ms var(--ease), background-color 150ms var(--ease); }
         .side-link:hover { background: var(--surface-2); color: var(--text); }
         .side-link.active { color: var(--brand); background: var(--brand-soft); }
         .side-link.active::after { content: ""; position: absolute; right: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--brand); }
@@ -46,37 +48,39 @@
         .content { flex: 1; min-width: 0; }
         .topbar { display: flex; align-items: center; gap: 16px; background: var(--surface); border: 1px solid var(--border);
             border-radius: 14px; box-shadow: var(--shadow); padding: 14px 22px; }
-        .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
-        .logo-mark { width: 30px; height: 30px; border-radius: 8px; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 15px; }
+        .logo { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 18px; line-height: 1; }
+        .logo-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--text); color: var(--surface); display: grid; place-items: center; font-size: 14px; font-weight: 600; }
         .search { margin-left: auto; display: flex; align-items: center; gap: 8px; width: 260px; max-width: 100%; background: var(--surface-2);
             border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; color: var(--muted); font-size: 13px; }
         .search input { background: transparent; border: 0; outline: 0; width: 100%; color: var(--text); font-size: 13px; }
         .icon-btn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border);
-            background: var(--surface-2); color: var(--muted); cursor: pointer; transition: .15s; }
+            background: var(--surface-2); color: var(--muted); cursor: pointer; transition: color 150ms var(--ease), background-color 150ms var(--ease); }
         .icon-btn:hover { color: var(--text); }
         .icon-btn svg { width: 18px; height: 18px; }
-        .avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #6a8bff, #1f4fff); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 600; }
-        .crumbs { margin: 18px 4px 14px; font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
-        .crumbs b { color: var(--brand); font-weight: 600; }
-        .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 4px 16px; }
-        .page-head h1 { font-size: 22px; font-weight: 700; letter-spacing: -.02em; margin: 0; }
-        .page-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+        .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2); display: grid; place-items: center; font-size: 12px; font-weight: 500; }
+        .crumbs { margin: 24px 4px 12px; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+        .crumbs b { color: var(--text-2); font-weight: 500; }
+        .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 4px 24px; }
+        .page-head h1 { font-size: 28px; line-height: 1.15; font-weight: 500; letter-spacing: -.01em; margin: 0; }
+        .page-head p { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--muted); }
 
         .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
-        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: .15s; text-decoration: none; }
-        .btn-primary { background: var(--brand); color: #fff; }
-        .btn-primary:hover { filter: brightness(1.1); }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; padding: 9px 14px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: background-color 150ms var(--ease), transform 150ms var(--ease); text-decoration: none; }
+        .btn:active { transform: scale(.98); }
+        .btn:focus-visible, .icon-btn:focus-visible, .side-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+        .btn-primary { background: var(--text); color: var(--surface); }
+        .btn-primary:hover { background: var(--text-2); }
         .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
         .btn-outline:hover { background: var(--surface-2); }
         .btn-ghost { color: var(--muted); }
         .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
         .btn-danger { color: #dc2626; }
         .btn-danger:hover { background: rgba(220,38,38,.1); }
-        .button-pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); padding: 8px 14px; font-size: 13px; font-weight: 600; color: var(--text); }
-        .input { width: 100%; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 9px 12px; font-size: 13px; outline: none; transition: .15s; }
-        .input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(47,91,255,.15); }
-        .label { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-        .badge { display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid; padding: 2px 9px; font-size: 11px; font-weight: 600; }
+        .button-pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); padding: 8px 14px; font-size: 13px; font-weight: 500; color: var(--text); }
+        .input { width: 100%; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 9px 12px; font-size: 13px; outline: none; transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease); }
+        .input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+        .label { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 500; color: var(--text-2); }
+        .badge { display: inline-flex; align-items: center; border-radius: 6px; border: 1px solid; padding: 2px 8px; font-size: 12px; line-height: 16px; font-weight: 500; }
 
         /* Dark-mode mapping for utility classes used by inner pages */
         [data-theme="dark"] .bg-white, [data-theme="dark"] .bg-slate-50 { background: var(--surface-2) !important; }
@@ -141,12 +145,12 @@
             <div class="logo"><span class="logo-mark">M</span> Medusa</div>
             <label class="search">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-                <input type="text" id="globalSearch" placeholder="Quick Search...">
+                <input type="text" id="globalSearch" placeholder="Search">
             </label>
             <button id="themeToggle" type="button" class="icon-btn" title="Toggle theme" aria-label="Toggle theme"></button>
             <div style="display:flex;align-items:center;gap:10px;padding-left:12px;border-left:1px solid var(--border)">
                 <div class="avatar">{{ $me->initials }}</div>
-                <div style="font-size:11px;line-height:1.3"><div style="font-weight:600">{{ $me->name }}</div><div style="color:var(--muted)">{{ ucfirst($me->role) }} · {{ $me->email }}</div></div>
+                <div style="font-size:11px;line-height:1.3"><div style="font-weight:600">{{ $me->name }}</div><div style="color:var(--muted)">{{ ucfirst($me->role) }} Â· {{ $me->email }}</div></div>
                 <form method="POST" action="{{ route('logout') }}" style="margin:0">
                     @csrf
                     <button type="submit" class="icon-btn" title="Sign out" aria-label="Sign out">
@@ -156,7 +160,7 @@
             </div>
         </header>
 
-        <div class="crumbs">{{ $me->isEmployee() ? 'Home' : 'Dashboard' }} <span>◢</span> <b>{{ $title ?? 'Medusa' }}</b></div>
+        <div class="crumbs">{{ $me->isEmployee() ? 'Home' : 'Dashboard' }} <span>/</span> <b>{{ $title ?? 'Medusa' }}</b></div>
 
         <div class="page-head">
             <div>
